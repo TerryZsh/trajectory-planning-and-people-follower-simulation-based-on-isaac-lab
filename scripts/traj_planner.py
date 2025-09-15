@@ -8,6 +8,50 @@ def load_module_from(path, name):
     spec.loader.exec_module(mod)
     return mod
 
+import ast
+
+def parse_ranges_txt(ranges_txt_path: str):
+    """
+    解析 ranges.txt，返回 dict:
+      { model_id: [[z_low, z_high], [z_low, z_high], ...], ... }
+    - 跳过 '文件损坏' 等无效行
+    - 支持行尾注释（用 '#' 切掉）
+    """
+    result = {}
+    with open(ranges_txt_path, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            if "文件损坏" in s:
+                # 直接跳过
+                continue
+            if ":" not in s:
+                continue
+            # 切掉注释
+            s = s.split("#", 1)[0].strip()
+            try:
+                key, val = s.split(":", 1)
+                model = key.strip()
+                rhs = val.strip()
+                # 有些行末尾可能带中文备注，前面用 # 已切掉；此处直接 literal_eval
+                ranges = ast.literal_eval(rhs)
+                # 合法性检查
+                good = []
+                for item in ranges:
+                    if isinstance(item, (list, tuple)) and len(item) == 2:
+                        try:
+                            lo = float(item[0]); hi = float(item[1])
+                            good.append([lo, hi])
+                        except:
+                            pass
+                if good:
+                    result[model] = good
+            except Exception:
+                # 该行解析失败就略过
+                pass
+    return result
+
 # 直接从文件加载 navigation.py（避免触发包级 __init__.py）
 NAV_PATH = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/tasks/nav/navigation.py"
 nav_mod = load_module_from(NAV_PATH, "nav_navigation")
@@ -58,44 +102,54 @@ planner = Planner(downsampled_tsdf, map_info)  # truncation_distance 用默认 0
 # 用于存储采样点
 sampled_points = []
 
-# 循环采样 20 次
+# 循环采样 1000 次
 for i in range(1000):
     point = planner.sample_one_in_allowed()  # 从允许区域采样一个点
     sampled_points.append(point)  # 保存采样点
 
 print("采样完成！")
 
-import json  # 顶部已有则忽略
+import json  
+target_paths = 200           # 想要的有效路径数量
+max_attempts = 5000           # 上限，避免极端情况下死循环
+generated_counter = 0         # 已生成成功的路径数
+attempts = 0                  # 尝试次数
+name_counter = 0              # 用来命名
+traj_opt = TrajOpt()
+smoothed_paths_json = []   # 收集多条平滑路径（给 JSON + 多路径可视化用）
 
-name_counter = 0
-smoothed_paths_json = []   # 新增：收集多条平滑路径（给 JSON + 多路径可视化用）
-traj_opt = TrajOpt()       
+while generated_counter < target_paths and attempts < max_attempts:
+    attempts += 1
 
-for i in range(200):  # 指定生成的路径数量(=i)
+    #1) 采起终点（min_distance=3.0 已经做了必要条件过滤）
     start_point, end_point = planner.pick_two_points(
-        sampled_points, start_point=[0,0], end_point=[10,0], min_distance=7.0
+        sampled_points, start_point=[0,0], end_point=[10,0], min_distance=3.0
     )
-
+    
+    # 2) A* 生成
     path = planner.generate(start_point, end_point)
     if path is None or len(path) < 2:
-        print("A* 未找到路径：检查 start/end 是否在可通行区，以及 map_info 的 origin/resolution 是否与该 TSDF 对齐。")
+        # A* 失败：不计入 generated，直接下一轮
         continue
 
-    # 平滑（不做单条可视化，只收集）
+    # 3) 平滑
     smoothed_path = traj_opt.cubic_spline_smoothing(path)
     if smoothed_path is None or len(smoothed_path) < 2:
-        print("平滑失败或点数不足，跳过该条。")
+        # 平滑失败：不计入 generated
         continue
 
-    # 扩展 z=0，存 JSON 用 [x,y,z]（如果只想 2D，也可以改成只存 [x,y]）后续根据ranges.txt 里的z 值自动搜索修改
+    # 4) 组装 [x,y,z]
     z = np.zeros((smoothed_path.shape[0], 1), dtype=np.float32)
     smoothed_xyz = np.hstack([smoothed_path.astype(np.float32), z])
 
-    
-
-    # 计算路径长度
+    # 5) 长度（用 smoothed 的或 raw 的，看你需求；一般用 smoothed）
     path_length = TrajOpt.calculate_path_length(smoothed_path)
+    if path_length < 7.0:
+        # 再过滤一次
+        continue
 
+    # 6) 收集进 JSON
+    name_counter += 1
     smoothed_paths_json.append({
         "name": f"smoothed_path_{name_counter}",
         "start": [float(start_point[0]), float(start_point[1])],
@@ -103,6 +157,13 @@ for i in range(200):  # 指定生成的路径数量(=i)
         "path_length": float(path_length),
         "points": smoothed_xyz.tolist()
     })
+
+    generated_counter += 1  # 只有成功才 +1
+
+print(f"完成：生成 {generated_counter} 条有效路径，共尝试 {attempts} 次")
+if generated_counter < target_paths:
+    print("提示：有效路径数不足，可能是地图可行区域/采样策略限制了起终点组合。")
+
 
 # 可视化已采样的点
 planner.visualize_sampled(
@@ -135,6 +196,14 @@ planner.visualize_sampled(
 #     print(f"📷 Saved figure to: {final_img_path}")
 # else:
 #     print("A* 未找到路径：检查 start/end 是否在可通行区，以及 map_info 的 origin/resolution 是否与该 TSDF 对齐。")
+
+def z_from_floor_range(floor_range):
+    """
+    floor_range: [z_low, z_high]
+    取地板高度 z_low + 1.0
+    """
+    z_low, _ = float(floor_range[0]), float(floor_range[1])
+    return z_low + 1.0
 
 
 json_out = f"/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results/smoothed_paths_{semantic_cloud_model_name}.json"
