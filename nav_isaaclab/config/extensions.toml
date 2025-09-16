@@ -1,0 +1,10 @@
+[package]
+version = "0.0.1"
+title = "isaac_people extension"
+
+[dependencies]
+"isaacsim.asset.gen.omap" = {}
+
+# Main python module this extension provides.
+[[python.module]]
+name = "isaac_people"

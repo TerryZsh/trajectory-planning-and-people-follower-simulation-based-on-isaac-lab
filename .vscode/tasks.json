@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run with isaacsim_env",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "source ~/anaconda3/etc/profile.d/conda.sh && conda activate env_isaaclab && source ~/isaacsim/setup_conda_env.sh && /home/wangzejin/isaacsim/isaac-sim.sh --headless scripts/show_matterport_people.py"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

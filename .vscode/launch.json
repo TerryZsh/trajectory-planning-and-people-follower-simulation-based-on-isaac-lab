@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python 调试程序: 当前文件",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "/home/terry/Intern_doc/isaac_people-master/scripts/traj_planner.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Python: Run with isaacsim_env",
+      "type": "debugpy",
+      "request": "launch",
+      "preLaunchTask": "Run with isaacsim_env",
+      "program": "${workspaceFolder}/scripts/show_matterport_people.py", // 替换为实际脚本
+      "console": "integratedTerminal",
+      "python": "${command:python.interpreterPath}"
+    }
+  ]
+}

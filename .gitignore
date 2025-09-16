@@ -1,0 +1,28 @@
+# 忽略资源文件
+nav_isaaclab/assets/
+
+# 忽略Python编译文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 忽略日志文件
+*.log
+
+# 忽略打包文件
+*.egg-info/
+build/
+dist/
+*.so
+*.o
+
+# 忽略系统文件
+.DS_Store
+Thumbs.db
+
+# 忽略IDE文件
+
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,15 @@
+[package]
+title = "nav_isaaclab"
+version = "1.0.0"
+category = "simulation"
+description = "Navigation tasks for Isaac Lab"
+
+# 让 Kit 知道这个扩展的 Python 入口模块
+[python]
+module = "nav_isaaclab"
+
+# 依赖的扩展（自动启用 omap）
+[dependencies]
+"omni.isaac.core" = {}
+"omni.isaac.lab"  = {}
+"isaacsim.asset.gen.omap" = {}

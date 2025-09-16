@@ -68,11 +68,14 @@ semantic_cloud_model_name = "5q7pvUzZiYa" # 输入需要轨迹规划的语义点
 
 cfg = type("cfg", (), {})()
 cfg.floor_ranges = [[-3.6, 0.8], [0, 2.5], [3.1, 6]]
-cfg.ply_path = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_ply/{semantic_cloud_model_name}_semantic.ply"
-cfg.semseg_json = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_seg_json/{semantic_cloud_model_name}.semseg.json"
-cfg.save_dir = f"/home/terry/obj_assets/scripts/result/{semantic_cloud_model_name}"
+# cfg.ply_path = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_ply/{semantic_cloud_model_name}_semantic.ply"
+# cfg.semseg_json = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_seg_json/{semantic_cloud_model_name}.semseg.json"
+# cfg.save_dir = f"/home/terry/obj_assets/scripts/result/{semantic_cloud_model_name}"
+# cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
+cfg.ply_path = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/assets/topfloor_runway_post.ply"
+cfg.semseg_json = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/assets/floor_0_downsampled_tsdf.json"
+cfg.save_dir = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results"
 cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
-
 
 ignore_labels = [
     "misc", "object", "objects", "unlabeled", "none", "void", "floor", "wall",
@@ -123,8 +126,9 @@ while generated_counter < target_paths and attempts < max_attempts:
 
     #1) 采起终点（min_distance=3.0 已经做了必要条件过滤）
     start_point, end_point = planner.pick_two_points(
-        sampled_points, start_point=[0,0], end_point=[10,0], min_distance=3.0
+    sampled_points, start_point=None, end_point=None, min_distance=3.0  
     )
+
     
     # 2) A* 生成
     path = planner.generate(start_point, end_point)
@@ -137,7 +141,6 @@ while generated_counter < target_paths and attempts < max_attempts:
     if smoothed_path is None or len(smoothed_path) < 2:
         # 平滑失败：不计入 generated
         continue
-
     # 4) 组装 [x,y,z]
     z = np.zeros((smoothed_path.shape[0], 1), dtype=np.float32)
     smoothed_xyz = np.hstack([smoothed_path.astype(np.float32), z])
