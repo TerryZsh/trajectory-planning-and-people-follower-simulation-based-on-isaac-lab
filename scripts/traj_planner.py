@@ -72,9 +72,9 @@ cfg.floor_ranges = [[-1, 2]]
 # cfg.semseg_json = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_seg_json/{semantic_cloud_model_name}.semseg.json"
 # cfg.save_dir = f"/home/terry/obj_assets/scripts/result/{semantic_cloud_model_name}"
 # cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
-cfg.ply_path = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/assets/topfloor_runway_post.ply"
-cfg.semseg_json = "/home/terry/obj_assets/scripts/result/topfloor_runway_post/floor_0_downsampled_tsdf.json"
-cfg.save_dir = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results"
+cfg.ply_path = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results_top_floor/runway_track_only.ply"
+cfg.semseg_json = "/home/terry/obj_assets/scripts/result/topfloor_runway_post/runway_track_only_tsdf.json/floor_0_downsampled_tsdf.json"
+cfg.save_dir = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results_top_floor"
 cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
 
 ignore_labels = [
