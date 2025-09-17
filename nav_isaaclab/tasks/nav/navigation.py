@@ -17,7 +17,7 @@ class Planner:
             self,
             tsdf_map: np.ndarray, 
             map_info: dict, 
-            safety_margin: float = 0.15, 
+            safety_margin: float = 0.3, 
             truncation_distance: float = 0.5, 
             optimization_radius: float = 0.3):
         
@@ -247,16 +247,6 @@ class Planner:
         if rng is None:
             rng = np.random.default_rng()
         tsdf = self.tsdf_map
-        
-        print(
-            "TSDF stats:",
-            "min=", np.nanmin(tsdf), 
-            "p5=", np.nanpercentile(tsdf, 5),
-            "p50=", np.nanpercentile(tsdf, 50),
-            "p95=", np.nanpercentile(tsdf, 95),
-            "max=", np.nanmax(tsdf),
-            "nan_cnt=", np.isnan(tsdf).sum()
-        )
 
         # 如果没有缓存可通行区域的索引，就执行缓存操作
         if not hasattr(self, "_allowed_idx"):

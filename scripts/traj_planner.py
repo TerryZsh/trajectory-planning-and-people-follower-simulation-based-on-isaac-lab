@@ -64,16 +64,16 @@ visualize_multiple_smoothed_paths = nav_mod.visualize_multiple_smoothed_paths
 map_mod = load_module_from("/home/terry/obj_assets/scripts/map_with_sem.py", "map_with_sem")
 map_with_semseg = map_mod.map_with_semseg
 
-semantic_cloud_model_name = "5q7pvUzZiYa" # 输入需要轨迹规划的语义点云模型的名称 后续直接遍历 ranges.txt
+semantic_cloud_model_name = "topfloor_runway_post" # 输入需要轨迹规划的语义点云模型的名称 后续直接遍历 ranges.txt
 
 cfg = type("cfg", (), {})()
-cfg.floor_ranges = [[-3.6, 0.8], [0, 2.5], [3.1, 6]]
+cfg.floor_ranges = [[-1, 2]]
 # cfg.ply_path = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_ply/{semantic_cloud_model_name}_semantic.ply"
 # cfg.semseg_json = f"/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport_seg_json/{semantic_cloud_model_name}.semseg.json"
 # cfg.save_dir = f"/home/terry/obj_assets/scripts/result/{semantic_cloud_model_name}"
 # cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
 cfg.ply_path = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/assets/topfloor_runway_post.ply"
-cfg.semseg_json = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/assets/floor_0_downsampled_tsdf.json"
+cfg.semseg_json = "/home/terry/obj_assets/scripts/result/topfloor_runway_post/floor_0_downsampled_tsdf.json"
 cfg.save_dir = "/home/terry/Intern_doc/isaac_people-master/nav_isaaclab/point_cloud_results"
 cfg.category_mapping = "/home/terry/obj_assets/nav_isaaclab/assets/matterport_env/matterport/data/mappings/category_mapping.tsv"
 
@@ -82,7 +82,7 @@ ignore_labels = [
     "railing", "ceiling", "stairs", "picture", "lighting", "chest_of_drawers"
 ]
 
-mapper = map_with_semseg(cfg, ignore_labels)
+mapper = map_with_semseg(cfg, ignore_labels, occ_resolution=0.1, obstacle_rel_height=1.0, downsample_factor=2)
 input_pack_for_planner =  mapper.simpler_get_floor_data(f_idx=0, use_downsampled=True)
 downsampled_tsdf = input_pack_for_planner["tsdf_map"]
 map_info = input_pack_for_planner["map_info"]
@@ -114,7 +114,7 @@ print("采样完成！")
 
 import json  
 target_paths = 200           # 想要的有效路径数量
-max_attempts = 5000           # 上限，避免极端情况下死循环
+max_attempts = 500           # 上限，避免极端情况下死循环
 generated_counter = 0         # 已生成成功的路径数
 attempts = 0                  # 尝试次数
 name_counter = 0              # 用来命名
@@ -124,9 +124,9 @@ smoothed_paths_json = []   # 收集多条平滑路径（给 JSON + 多路径可�
 while generated_counter < target_paths and attempts < max_attempts:
     attempts += 1
 
-    #1) 采起终点（min_distance=3.0 已经做了必要条件过滤）
+    #1) 采起终点（min_distance=10.0 已经做了必要条件过滤）
     start_point, end_point = planner.pick_two_points(
-    sampled_points, start_point=None, end_point=None, min_distance=3.0  
+    sampled_points, start_point=None, end_point=None, min_distance=10.0  
     )
 
     
